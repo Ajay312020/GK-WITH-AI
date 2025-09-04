@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI हिन्दी GK Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #50e3c2;
+            --background-color: #f4f7f6;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --correct-color: #28a745;
+            --incorrect-color: #dc3545;
+            --font-family: 'Noto Sans Devanagari', sans-serif;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* Main App Container */
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header & Titles */
+        h1, h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            margin-top: 15px;
+        }
+
+        .btn:hover {
+            background-color: #357abd;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #777;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+
+        /* Dropdown */
+        .section-selector {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+            font-family: var(--font-family);
+            margin-bottom: 20px;
+        }
+
+        /* Quiz Screen */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .level-badge, .timer {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+        .timer {
+             background-color: #f39c12;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background-color: #f9f9f9;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 100px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            background-color: #fff;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover:not(.selected):not(.disabled) {
+            background-color: #f0f8ff;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-color);
+            color: white;
+            border-color: var(--incorrect-color);
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+        }
+
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .quiz-navigation .btn {
+            width: 48%;
+        }
+
+        /* Loading Skeleton */
+        .skeleton-loader {
+            padding: 20px;
+        }
+        .skeleton {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        .skeleton.text {
+            height: 20px;
+            margin-bottom: 15px;
+        }
+        .skeleton.text-long { width: 90%; }
+        .skeleton.text-short { width: 60%; }
+        .skeleton.option { height: 50px; margin-bottom: 12px; }
+
+        /* Error Message */
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            background-color: #fff2f2;
+            color: var(--incorrect-color);
+            border-radius: 8px;
+        }
+
+        /* Results Screen */
+        .results-summary {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .level-update {
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+        .results-details .result-item {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid;
+        }
+        .result-item.correct { border-color: var(--correct-color); }
+        .result-item.incorrect { border-color: var(--incorrect-color); }
+        .result-question { font-weight: 700; }
+        .result-info { font-size: 0.9rem; margin-top: 8px; }
+        .result-explanation { 
+            margin-top: 10px; 
+            padding-top: 10px;
+            border-top: 1px dashed #ddd;
+            font-style: italic;
+        }
+
+        /* Ads Placeholders */
+        #ad-top, #ad-bottom {
+            background-color: #f0f0f0;
+            text-align: center;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            color: #888;
+            border: 1px dashed #ccc;
+        }
+        
+        #ad-interstitial {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            color: white;
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #ad-interstitial.show {
+            display: flex;
+        }
+
+        #ad-interstitial-content {
+            padding: 30px;
+            text-align: center;
+            background-color: #333;
+            border-radius: var(--border-radius);
+        }
+        
+        #close-ad-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--secondary-color);
+            opacity: 0.7;
+            animation: fall 5s linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Confetti Container -->
+        <div class="confetti-container" id="confetti-container"></div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1>AI हिन्दी GK Quiz</h1>
+            <p style="text-align:center; margin-bottom: 25px;">नवीनतम भारतीय सामान्य ज्ञान के साथ अपने ज्ञान का परीक्षण करें।</p>
+            <select id="section-selector" class="section-selector">
+                <option value="Current Affairs">समसामयिकी (Current Affairs)</option>
+                <option value="Polity">राजव्यवस्था (Polity)</option>
+                <option value="Economy">अर्थव्यवस्था (Economy)</option>
+                <option value="Sports">खेल (Sports)</option>
+                <option value="Science">विज्ञान (Science)</option>
+            </select>
+            <button id="start-quiz-btn" class="btn">क्विज़ शुरू करें</button>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen">
+            <h2>प्रश्न लोड हो रहे हैं...</h2>
+            <div class="skeleton-loader">
+                <div class="skeleton text text-long"></div>
+                <div class="skeleton text text-short"></div>
+                <div class="skeleton option"></div>
+                <div class="skeleton option"></div>
+                <div class="skeleton option"></div>
+                <div class="skeleton option"></div>
+            </div>
+             <p id="error-message" class="error-message" style="display:none;"></p>
+             <button id="retry-fetch-btn" class="btn" style="display:none;">पुनः प्रयास करें</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <!-- Banner Ad (Top) -->
+            <div id="ad-top">[विज्ञापन बैनर प्लेसहोल्डर]</div>
+
+            <div class="quiz-header">
+                <span id="level-badge" class="level-badge">स्तर: 100</span>
+                <span id="timer" class="timer">00:30</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div id="question-card" class="question-card">
+                <p id="question-text" class="question-text"></p>
+                <div id="options-container" class="options-container">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <div class="quiz-navigation">
+                <button id="prev-btn" class="btn btn-secondary">पिछला</button>
+                <button id="next-btn" class="btn">अगला</button>
+            </div>
+            
+            <!-- Banner Ad (Bottom) -->
+            <div id="ad-bottom">[विज्ञापन बैनर प्लेसहोल्डर]</div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <h2>परिणाम</h2>
+            <div class="results-summary">
+                <p>आपका स्कोर</p>
+                <p id="score-display" class="score-display">0 / 10</p>
+                <p id="level-update" class="level-update">नया स्तर: 100</p>
+            </div>
+            <div id="results-details" class="results-details">
+                <!-- Detailed results will be inserted here -->
+            </div>
+            <div class="result-actions">
+                <button id="retry-section-btn" class="btn">इसी सेक्शन को फिर से खेलें</button>
+                <button id="practice-wrong-btn" class="btn btn-secondary">गलत प्रश्नों का अभ्यास करें</button>
+                <button id="new-quiz-btn" class="btn">नया क्विज़</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Interstitial Ad -->
+    <div id="ad-interstitial">
+        <span id="close-ad-btn">&times;</span>
+        <div id="ad-interstitial-content">
+            <h2>विज्ञापन</h2>
+            <p>नया क्विज़ 5 सेकंड में शुरू होगा...</p>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIG & CONSTANTS ---
+            const API_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyCK2daJoEWD7R8rzX3dV0Zi0GSgnyC8OjQ";
+            const QUESTION_COUNT = 10;
+            const TIMER_DURATION = 30; // seconds
+
+            // --- DOM ELEMENTS ---
+            const screens = {
+                start: document.getElementById('start-screen'),
+                loading: document.getElementById('loading-screen'),
+                quiz: document.getElementById('quiz-screen'),
+                result: document.getElementById('result-screen'),
+            };
+            const sectionSelector = document.getElementById('section-selector');
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            const levelBadge = document.getElementById('level-badge');
+            const timerEl = document.getElementById('timer');
+            const progressBar = document.getElementById('progress-bar');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const scoreDisplay = document.getElementById('score-display');
+            const levelUpdate = document.getElementById('level-update');
+            const resultsDetails = document.getElementById('results-details');
+            const retrySectionBtn = document.getElementById('retry-section-btn');
+            const practiceWrongBtn = document.getElementById('practice-wrong-btn');
+            const newQuizBtn = document.getElementById('new-quiz-btn');
+            const errorMessageEl = document.getElementById('error-message');
+            const retryFetchBtn = document.getElementById('retry-fetch-btn');
+            const interstitialAd = document.getElementById('ad-interstitial');
+            const closeAdBtn = document.getElementById('close-ad-btn');
+
+
+            // --- STATE MANAGEMENT ---
+            let state = {
+                currentQuiz: [],
+                currentQuestionIndex: 0,
+                userAnswers: [],
+                score: 0,
+                level: 100,
+                timerInterval: null,
+                currentSection: 'Current Affairs',
+                history: []
+            };
+
+            // --- FALLBACK QUESTIONS ---
+            const fallbackQuiz = {
+                "questions": [
+                    { "id": "fb1", "section": "Polity", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 150, "question": "भारत के वर्तमान राष्ट्रपति कौन हैं?", "options": ["राम नाथ कोविन्द", "द्रौपदी मुर्मू", "प्रणब मुखर्जी", "प्रतिभा पाटिल"], "correctIndex": 1, "explanation": "द्रौपदी मुर्मू भारत की 15वीं और वर्तमान राष्ट्रपति हैं।" },
+                    { "id": "fb2", "section": "Sports", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 200, "question": "2024 के ओलंपिक खेल कहाँ आयोजित हुए थे?", "options": ["टोक्यो", "लॉस एंजिल्स", "पेरिस", "बीजिंग"], "correctIndex": 2, "explanation": "2024 के ग्रीष्मकालीन ओलंपिक खेल पेरिस, फ्रांस में आयोजित किए गए थे।" },
+                    { "id": "fb3", "section": "Economy", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 250, "question": "भारत में GST (वस्तु एवं सेवा कर) कब लागू किया गया था?", "options": ["1 जुलाई 2017", "1 अप्रैल 2018", "1 जनवरी 2016", "1 अगस्त 2017"], "correctIndex": 0, "explanation": "भारत में वस्तु एवं सेवा कर (GST) 1 जुलाई 2017 को लागू किया गया था।" },
+                    { "id": "fb4", "section": "Science", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 300, "question": "ISRO का पूरा नाम क्या है?", "options": ["भारतीय अंतरिक्ष अनुसंधान संगठन", "भारतीय उपग्रह अनुसंधान संगठन", "अंतर्राष्ट्रीय अंतरिक्ष अनुसंधान संगठन", "इनमें से कोई नहीं"], "correctIndex": 0, "explanation": "ISRO का पूरा नाम 'भारतीय अंतरिक्ष अनुसंधान संगठन' (Indian Space Research Organisation) है।" },
+                    { "id": "fb5", "section": "Current Affairs", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 180, "question": "भारत का पहला 'चीफ ऑफ डिफेंस स्टाफ' (CDS) कौन थे?", "options": ["जनरल मनोज मुकुंद नरवणे", "जनरल बिपिन रावत", "जनरल अनिल चौहान", "एडमिरल करमबीर सिंह"], "correctIndex": 1, "explanation": "जनरल बिपिन रावत भारत के पहले चीफ ऑफ डिफेंस स्टाफ थे।" },
+                    { "id": "fb6", "section": "Polity", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 220, "question": "नीति आयोग का अध्यक्ष कौन होता है?", "options": ["राष्ट्रपति", "वित्त मंत्री", "प्रधानमंत्री", "गृह मंत्री"], "correctIndex": 2, "explanation": "भारत के प्रधानमंत्री नीति आयोग के पदेन अध्यक्ष होते हैं।" },
+                    { "id": "fb7", "section": "Sports", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 280, "question": "नीरज चोपड़ा किस खेल से संबंधित हैं?", "options": ["कुश्ती", "भाला फेंक", "मुक्केबाजी", "निशानेबाजी"], "correctIndex": 1, "explanation": "नीरज चोपड़ा एक भारतीय ट्रैक और फील्ड एथलीट हैं जो भाला फेंक (Javelin Throw) में प्रतिस्पर्धा करते हैं।" },
+                    { "id": "fb8", "section": "Economy", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 320, "question": "भारत में डिजिटल भुगतान प्रणाली 'UPI' का पूरा नाम क्या है?", "options": ["यूनिफाइड पेमेंट्स इंटरफेस", "यूनिक पेमेंट आइडेंटिफिकेशन", "यूनिफाइड पेमेंट इन्फॉर्मेशन", "इनमें से कोई नहीं"], "correctIndex": 0, "explanation": "UPI का पूरा नाम 'यूनिफाइड पेमेंट्स इंटरफेस' (Unified Payments Interface) है।" },
+                    { "id": "fb9", "section": "Science", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 350, "question": "भारत के चंद्रयान-3 मिशन का लैंडर का क्या नाम था?", "options": ["प्रज्ञान", "विक्रम", "आदित्य", "गगन"], "correctIndex": 1, "explanation": "चंद्रयान-3 मिशन के लैंडर का नाम 'विक्रम' था, जबकि रोवर का नाम 'प्रज्ञान' था।" },
+                    { "id": "fb10", "section": "Current Affairs", "timestamp": "2025-01-01T00:00:00Z", "difficulty": 210, "question": "भारत में नया संसद भवन का उद्घाटन कब हुआ?", "options": ["26 जनवरी 2023", "15 अगस्त 2022", "28 मई 2023", "2 अक्टूबर 2023"], "correctIndex": 2, "explanation": "भारत के नए संसद भवन का उद्घाटन 28 मई 2023 को प्रधानमंत्री नरेंद्र मोदी द्वारा किया गया।" }
+                ]
+            };
+
+
+            // --- LOCAL STORAGE ---
+            const saveState = () => {
+                const dataToSave = {
+                    level: state.level,
+                    history: state.history
+                };
+                localStorage.setItem('hindiGkQuiz', JSON.stringify(dataToSave));
+            };
+
+            const loadState = () => {
+                const savedData = localStorage.getItem('hindiGkQuiz');
+                if (savedData) {
+                    const parsedData = JSON.parse(savedData);
+                    state.level = parsedData.level || 100;
+                    state.history = parsedData.history || [];
+                }
+                updateLevelBadge();
+            };
+
+            // --- FIREBASE INTEGRATION (OPTIONAL) ---
+            /*
+            // To use Firebase, include the Firebase SDK scripts in the <head> section
+            // and uncomment the following code.
+            
+            // Firebase Config
+            const firebaseConfig = {
+                apiKey: "YOUR_API_KEY",
+                authDomain: "YOUR_AUTH_DOMAIN",
+                projectId: "YOUR_PROJECT_ID",
+                storageBucket: "YOUR_STORAGE_BUCKET",
+                messagingSenderId: "YOUR_SENDER_ID",
+                appId: "YOUR_APP_ID"
+            };
+
+            // Initialize Firebase
+            const app = firebase.initializeApp(firebaseConfig);
+            const db = firebase.firestore();
+
+            // Example: Save progress to Firestore
+            const saveProgressToFirestore = (userId) => {
+                db.collection("users").doc(userId).set({
+                    level: state.level,
+                    history: state.history
+                })
+                .then(() => console.log("Progress saved to Firestore"))
+                .catch((error) => console.error("Error writing document: ", error));
+            };
+
+            // Example: Load progress from Firestore
+            const loadProgressFromFirestore = (userId) => {
+                 db.collection("users").doc(userId).get().then((doc) => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        state.level = data.level;
+                        state.history = data.history;
+                        updateLevelBadge();
+                    } else {
+                        console.log("No such document!");
+                    }
+                }).catch((error) => {
+                    console.log("Error getting document:", error);
+                });
+            };
+            */
+
+            // --- UI & SCREEN MANAGEMENT ---
+            const switchScreen = (screenName) => {
+                Object.values(screens).forEach(screen => screen.classList.remove('active'));
+                screens[screenName].classList.add('active');
+            };
+
+            const updateLevelBadge = () => {
+                levelBadge.textContent = `स्तर: ${state.level}`;
+            };
+            
+            const updateProgressBar = () => {
+                const progress = ((state.currentQuestionIndex + 1) / state.currentQuiz.length) * 100;
+                progressBar.style.width = `${progress}%`;
+            };
+
+            // --- AI QUESTION GENERATION ---
+            const fetchQuestions = async (section) => {
+                switchScreen('loading');
+                errorMessageEl.style.display = 'none';
+                retryFetchBtn.style.display = 'none';
+
+                const prompt = `
+                Generate ${QUESTION_COUNT} multiple-choice questions in Hindi for a General Knowledge quiz.
+                The topic is "Current Indian GK" with a specific focus on "${section}".
+                The current difficulty level is ${state.level} (on a scale of 1-1000). Please adjust the question difficulty accordingly.
+                
+                Return the response ONLY as a valid JSON object following this exact schema:
+                {
+                  "questions": [
+                    {
+                      "id": "unique-string-for-each-question",
+                      "section": "${section}",
+                      "timestamp": "ISO8601 string of current time",
+                      "difficulty": number, // A number between 1 and 1000, appropriate for level ${state.level}
+                      "question": "The question text in Hindi",
+                      "options": ["Option A in Hindi", "Option B in Hindi", "Option C in Hindi", "Option D in Hindi"],
+                      "correctIndex": number, // 0 for Option A, 1 for B, etc.
+                      "explanation": "A short, clear explanation in Hindi for the correct answer."
+                    }
+                  ]
+                }
+                Do not include any text, code blocks, or markdown before or after the JSON object.
+                `;
+
+                try {
+                    const response = await fetch(API_ENDPOINT, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                        }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const jsonText = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+                    const quizData = JSON.parse(jsonText);
+                    
+                    if (quizData.questions && quizData.questions.length === QUESTION_COUNT) {
+                        startQuiz(quizData.questions);
+                    } else {
+                        throw new Error("Invalid data format received from AI.");
+                    }
+                } catch (error) {
+                    console.error('AI Fetch Error:', error);
+                    showError();
+                }
+            };
+            
+            const showError = () => {
+                 errorMessageEl.textContent = "AI अनुपलब्ध है, बैकअप प्रश्न लोड हो रहे हैं।";
+                 errorMessageEl.style.display = 'block';
+                 setTimeout(() => {
+                    startQuiz(fallbackQuiz.questions.filter(q => state.currentSection === 'Current Affairs' ? true : q.section === state.currentSection).slice(0, 10));
+                 }, 2000);
+            };
+
+            // --- QUIZ FLOW ---
+            const startQuiz = (questions) => {
+                state.currentQuiz = questions;
+                state.currentQuestionIndex = 0;
+                state.userAnswers = new Array(questions.length).fill(null);
+                state.score = 0;
+                switchScreen('quiz');
+                displayQuestion();
+            };
+            
+            const displayQuestion = () => {
+                if (state.timerInterval) clearInterval(state.timerInterval);
+                
+                const question = state.currentQuiz[state.currentQuestionIndex];
+                questionText.textContent = `(${state.currentQuestionIndex + 1}/${state.currentQuiz.length}) ${question.question}`;
+                
+                optionsContainer.innerHTML = '';
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.classList.add('option-btn');
+                    button.textContent = option;
+                    button.dataset.index = index;
+                    button.addEventListener('click', () => handleOptionSelect(index));
+                    optionsContainer.appendChild(button);
+                });
+                
+                // Restore selected answer if user is navigating back
+                if (state.userAnswers[state.currentQuestionIndex] !== null) {
+                    const selectedIndex = state.userAnswers[state.currentQuestionIndex];
+                    optionsContainer.children[selectedIndex].classList.add('selected');
+                }
+
+                updateProgressBar();
+                updateNavButtons();
+                startTimer();
+            };
+
+            const handleOptionSelect = (selectedIndex) => {
+                state.userAnswers[state.currentQuestionIndex] = selectedIndex;
+                
+                // Update button styles
+                const buttons = optionsContainer.querySelectorAll('.option-btn');
+                buttons.forEach((btn, idx) => {
+                    btn.classList.remove('selected');
+                    if (idx === selectedIndex) {
+                        btn.classList.add('selected');
+                    }
+                });
+            };
+
+            const startTimer = () => {
+                let timeLeft = TIMER_DURATION;
+                timerEl.textContent = `00:${timeLeft < 10 ? '0' : ''}${timeLeft}`;
+                
+                state.timerInterval = setInterval(() => {
+                    timeLeft--;
+                    timerEl.textContent = `00:${timeLeft < 10 ? '0' : ''}${timeLeft}`;
+                    if (timeLeft <= 0) {
+                        clearInterval(state.timerInterval);
+                        goToNextQuestion();
+                    }
+                }, 1000);
+            };
+
+            const updateNavButtons = () => {
+                prevBtn.disabled = state.currentQuestionIndex === 0;
+                if (state.currentQuestionIndex === state.currentQuiz.length - 1) {
+                    nextBtn.textContent = 'परिणाम देखें';
+                } else {
+                    nextBtn.textContent = 'अगला';
+                }
+            };
+            
+            const goToNextQuestion = () => {
+                if (state.currentQuestionIndex < state.currentQuiz.length - 1) {
+                    state.currentQuestionIndex++;
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            };
+            
+            const goToPrevQuestion = () => {
+                if (state.currentQuestionIndex > 0) {
+                    state.currentQuestionIndex--;
+                    displayQuestion();
+                }
+            };
+            
+            // --- ADAPTIVE LEVEL CALCULATION ---
+            const updateLevel = () => {
+                const oldLevel = state.level;
+                let levelChange = 0;
+                
+                state.currentQuiz.forEach((question, index) => {
+                    const isCorrect = state.userAnswers[index] === question.correctIndex;
+                    const difficulty = question.difficulty;
+                    // Formula: newLevel = level + Math.round((difficulty - level/10) * (correct ? 0.1 : -0.05));
+                    levelChange += Math.round((difficulty - state.level / 10) * (isCorrect ? 0.1 : -0.05));
+                });
+                
+                state.level += levelChange;
+                if (state.level < 50) state.level = 50; // Minimum level
+
+                // Check for milestone and trigger confetti
+                const milestones = [100, 200, 500, 1000];
+                milestones.forEach(m => {
+                    if (oldLevel < m && state.level >= m) {
+                        triggerConfetti();
+                    }
+                });
+            };
+            
+            // --- RESULT SCREEN ---
+            const showResults = () => {
+                if(state.timerInterval) clearInterval(state.timerInterval);
+                state.score = 0;
+                
+                resultsDetails.innerHTML = '';
+                state.currentQuiz.forEach((q, i) => {
+                    const userAnswerIndex = state.userAnswers[i];
+                    const isCorrect = userAnswerIndex === q.correctIndex;
+                    if (isCorrect) state.score++;
+
+                    const resultItem = document.createElement('div');
+                    resultItem.classList.add('result-item', isCorrect ? 'correct' : 'incorrect');
+                    resultItem.innerHTML = `
+                        <p class="result-question">${i + 1}. ${q.question}</p>
+                        <p class="result-info">आपका उत्तर: ${userAnswerIndex !== null ? q.options[userAnswerIndex] : 'अनुत्तरित'}</p>
+                        ${!isCorrect ? `<p class="result-info">सही उत्तर: ${q.options[q.correctIndex]}</p>` : ''}
+                        <p class="result-explanation">स्पष्टीकरण: ${q.explanation}</p>
+                    `;
+                    resultsDetails.appendChild(resultItem);
+                });
+                
+                updateLevel();
+                
+                scoreDisplay.textContent = `${state.score} / ${state.currentQuiz.length}`;
+                levelUpdate.textContent = `नया स्तर: ${state.level}`;
+                
+                // Save history
+                state.history.push({
+                    section: state.currentSection,
+                    score: state.score,
+                    total: state.currentQuiz.length,
+                    timestamp: new Date().toISOString()
+                });
+                saveState();
+                updateLevelBadge();
+
+                practiceWrongBtn.style.display = state.score < state.currentQuiz.length ? 'block' : 'none';
+                switchScreen('result');
+            };
+
+            // --- UI EFFECTS ---
+            const triggerConfetti = () => {
+                const container = document.getElementById('confetti-container');
+                for (let i = 0; i < 100; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+                    container.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 5000);
+                }
+            };
+
+            // --- EVENT LISTENERS ---
+            startQuizBtn.addEventListener('click', () => {
+                state.currentSection = sectionSelector.value;
+                fetchQuestions(state.currentSection);
+            });
+
+            retryFetchBtn.addEventListener('click', () => {
+                 fetchQuestions(state.currentSection);
+            });
+            
+            nextBtn.addEventListener('click', goToNextQuestion);
+            prevBtn.addEventListener('click', goToPrevQuestion);
+
+            retrySectionBtn.addEventListener('click', () => fetchQuestions(state.currentSection));
+
+            practiceWrongBtn.addEventListener('click', () => {
+                const wrongQuestions = state.currentQuiz.filter((q, i) => state.userAnswers[i] !== q.correctIndex);
+                if (wrongQuestions.length > 0) {
+                    startQuiz(wrongQuestions);
+                }
+            });
+
+            newQuizBtn.addEventListener('click', () => {
+                interstitialAd.classList.add('show');
+                setTimeout(() => {
+                    interstitialAd.classList.remove('show');
+                    switchScreen('start');
+                }, 5000);
+            });
+            
+            closeAdBtn.addEventListener('click', () => {
+                interstitialAd.classList.remove('show');
+                switchScreen('start');
+            });
+            
+            // --- INITIALIZATION ---
+            loadState();
+        });
+    </script>
+</body>
+</html>
